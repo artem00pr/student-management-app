@@ -1,0 +1,159 @@
+### 1. Create Student
+POST {{baseUrl}}/api/students
+Content-Type: application/json
+
+{
+  "name": "Vladimir Makarov",
+  "email": "vlad054@test.com"
+}
+
+> {%
+    client.test("Status is 201", () => {
+        client.assert(response.status === 201);
+    });
+
+    client.global.set("studentId", response.body.id);
+%}
+
+###
+
+### 2. Get All Students
+GET {{baseUrl}}/api/students
+
+> {%
+    client.test("Status is 200", () => {
+        client.assert(response.status === 200);
+    });
+
+    client.test("Response is array", () => {
+        client.assert(Array.isArray(response.body));
+    });
+%}
+
+###
+
+### 3. Get Student by ID
+GET {{baseUrl}}/api/students/{{studentId}}
+
+> {%
+    client.test("Status is 200", () => {
+        client.assert(response.status === 200);
+    });
+%}
+
+###
+
+### 4. Update Student
+PUT {{baseUrl}}/api/students/{{studentId}}
+Content-Type: application/json
+
+{
+  "name": "Vlad updated",
+  "email": "vlad_updated@test.com"
+}
+
+> {%
+    client.test("Status is 200", () => {
+        client.assert(response.status === 200);
+    });
+%}
+
+###
+
+### 5. Create Course
+POST {{baseUrl}}/api/courses
+Content-Type: application/json
+
+{
+  "course_name": "Mathematics",
+  "instructor": "Dr. Edgar",
+  "credit_hours": 3
+}
+
+> {%
+    client.test("Status is 201", () => {
+        client.assert(response.status === 201);
+    });
+
+    client.global.set("courseId", response.body.id);
+%}
+
+###
+
+### 6. Get All Courses
+GET {{baseUrl}}/api/courses
+
+> {%
+    client.test("Status is 200", () => {
+        client.assert(response.status === 200);
+    });
+%}
+
+###
+
+### 7. Enroll Student in Course
+POST {{baseUrl}}/api/enrollments
+Content-Type: application/json
+
+{
+  "student_id": {{studentId}},
+  "course_id": {{courseId}}
+}
+
+> {%
+    client.test("Status is 201", () => {
+        client.assert(response.status === 201);
+    });
+
+    client.global.set("enrollmentId", response.body.id);
+%}
+
+###
+
+### 8. Update Grades
+PUT {{baseUrl}}/api/enrollments/{{enrollmentId}}/grades
+Content-Type: application/json
+
+{
+  "assignment1": 90,
+  "assignment2": 85,
+  "midterm_exam": 80,
+  "final_exam": 88,
+  "final_project": 75
+}
+
+> {%
+    client.test("Status is 200", () => {
+        client.assert(response.status === 200);
+    });
+
+    client.test("Has final_grade", () => {
+        client.assert(response.body.final_grade !== undefined);
+    });
+%}
+
+###
+
+### 9. Get Enrollment with Final Grade
+GET {{baseUrl}}/api/enrollments/{{enrollmentId}}
+
+> {%
+    client.test("Status is 200", () => {
+        client.assert(response.status === 200);
+    });
+
+    client.test("Has final_grade field", () => {
+        client.assert(response.body.final_grade !== undefined);
+    });
+%}
+
+###
+
+### 10. Delete Student
+DELETE {{baseUrl}}/api/students/{{studentId}}
+
+> {%
+    client.test("Status is 200", () => {
+        client.assert(response.status === 200);
+    });
+%}
